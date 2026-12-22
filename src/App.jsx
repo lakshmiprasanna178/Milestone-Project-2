@@ -1,76 +1,63 @@
+?variant="standard" id="58321" title="App.jsx"}
+```jsx
 import { useState } from "react";
-import { Routes, Route } from "react-router-dom";
+import {
+    BrowserRouter,
+    Routes,
+    Route
+} from "react-router-dom";
 
-import Navbar from "./components/Navbar";
+import Navbar from "./components/Navbar.jsx";
 import Home from "./pages/Home.jsx";
 import ProductDetails from "./pages/ProductDetails.jsx";
-import Cart from "./components/Cart";
-import NotFound from "./pages/NotFound";
+import Cart from "./components/Cart.jsx";
+import NotFound from "./pages/NotFound.jsx";
 
 import "./App.css";
 
 function App() {
-    const [cart, setCart] = useState(() => {
-        const savedCart = localStorage.getItem("cart");
-
-        return savedCart ? JSON.parse(savedCart) : [];
-    });
-
-    function updateCart(newCart) {
-        setCart(newCart);
-        localStorage.setItem("cart", JSON.stringify(newCart));
-    }
+    const [cart, setCart] = useState([]);
 
     function addToCart(product) {
-        const existingItem = cart.find(
-            (item) => item.id === product.id
-        );
-
-        let updatedCart;
-
-        if (existingItem) {
-            updatedCart = cart.map((item) =>
-                item.id === product.id
-                    ? {
-                        ...item,
-                        quantity: item.quantity + 1
-                    }
-                    : item
+        setCart((previousCart) => {
+            const existingProduct = previousCart.find(
+                (item) => item.id === product.id
             );
-        } else {
-            updatedCart = [
-                ...cart,
-                {
-                    ...product,
-                    quantity: 1
-                }
-            ];
-        }
 
-        updateCart(updatedCart);
+            if (existingProduct) {
+                return previousCart.map((item) =>
+                    item.id === product.id
+                        ? { ...item, quantity: item.quantity + 1 }
+                        : item
+                );
+            }
+
+            return [
+                ...previousCart,
+                { ...product, quantity: 1 }
+            ];
+        });
     }
 
-    function updateQuantity(id, amount) {
-        const updatedCart = cart
-            .map((item) =>
-                item.id === id
-                    ? {
-                        ...item,
-                        quantity: item.quantity + amount
-                    }
-                    : item
-            )
-            .filter((item) => item.quantity > 0);
-
-        updateCart(updatedCart);
+    function updateQuantity(id, change) {
+        setCart((previousCart) =>
+            previousCart
+                .map((item) =>
+                    item.id === id
+                        ? {
+                            ...item,
+                            quantity: item.quantity + change
+                        }
+                        : item
+                )
+                .filter((item) => item.quantity > 0)
+        );
     }
 
     function removeFromCart(id) {
-        const updatedCart = cart.filter(
-            (item) => item.id !== id
+        setCart((previousCart) =>
+            previousCart.filter((item) => item.id !== id)
         );
-
-        updateCart(updatedCart);
     }
 
     const cartCount = cart.reduce(
@@ -79,22 +66,18 @@ function App() {
     );
 
     return (
-        <>
+        <BrowserRouter>
             <Navbar cartCount={cartCount} />
 
             <Routes>
                 <Route
                     path="/"
-                    element={
-                        <Home addToCart={addToCart} />
-                    }
+                    element={<Home addToCart={addToCart} />}
                 />
 
                 <Route
                     path="/product/:id"
-                    element={
-                        <ProductDetails addToCart={addToCart} />
-                    }
+                    element={<ProductDetails addToCart={addToCart} />}
                 />
 
                 <Route
@@ -113,8 +96,9 @@ function App() {
                     element={<NotFound />}
                 />
             </Routes>
-        </>
+        </BrowserRouter>
     );
 }
 
 export default App;
+```
