@@ -1,11 +1,5 @@
-?variant="standard" id="58321" title="App.jsx"}
-```jsx
 import { useState } from "react";
-import {
-    BrowserRouter,
-    Routes,
-    Route
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/Navbar.jsx";
 import Home from "./pages/Home.jsx";
@@ -20,11 +14,11 @@ function App() {
 
     function addToCart(product) {
         setCart((previousCart) => {
-            const existingProduct = previousCart.find(
+            const existing = previousCart.find(
                 (item) => item.id === product.id
             );
 
-            if (existingProduct) {
+            if (existing) {
                 return previousCart.map((item) =>
                     item.id === product.id
                         ? { ...item, quantity: item.quantity + 1 }
@@ -32,10 +26,7 @@ function App() {
                 );
             }
 
-            return [
-                ...previousCart,
-                { ...product, quantity: 1 }
-            ];
+            return [...previousCart, { ...product, quantity: 1 }];
         });
     }
 
@@ -44,10 +35,7 @@ function App() {
             previousCart
                 .map((item) =>
                     item.id === id
-                        ? {
-                            ...item,
-                            quantity: item.quantity + change
-                        }
+                        ? { ...item, quantity: item.quantity + change }
                         : item
                 )
                 .filter((item) => item.quantity > 0)
@@ -91,14 +79,10 @@ function App() {
                     }
                 />
 
-                <Route
-                    path="*"
-                    element={<NotFound />}
-                />
+                <Route path="*" element={<NotFound />} />
             </Routes>
         </BrowserRouter>
     );
 }
 
 export default App;
-```
